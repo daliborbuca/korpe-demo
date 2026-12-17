@@ -1,5 +1,7 @@
 export const LOGIN_PATH = "/login";
 export const CARTS_PATH = "/carts";
+export const REVIEWS_PATH = "/reviews";
+export const DASHBOARD_PATH = "/dashboard";
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 export const AUTH_CONFIRM_PATH = "/auth/confirm";
 

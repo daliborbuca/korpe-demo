@@ -43,9 +43,9 @@ Svaki korak radi posebno. Na početku koraka napiši agentu: "Radimo korak N iz 
 
 ## Korak 6: Recenzije
 
-- [ ] `/reviews`: lista sa jezikom, ocenom i kategorijom
-- [ ] Claude razvrsta recenziju (praise, complaint, question) i predloži odgovor na jeziku recenzije
-- [ ] Odobravanje odgovora kao kod mejlova
+- [x] `/reviews`: lista sa jezikom, ocenom i kategorijom
+- [x] Claude razvrsta recenziju (praise, complaint, question) i predloži odgovor na jeziku recenzije
+- [x] Odobravanje odgovora kao kod mejlova
 
 ## Korak 7: Pregled
 

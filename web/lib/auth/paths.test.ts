@@ -10,6 +10,8 @@ test("login and auth routes are public", () => {
 test("app pages require a session", () => {
   expect(isPublicPath("/")).toBe(false);
   expect(isPublicPath("/carts")).toBe(false);
+  expect(isPublicPath("/reviews")).toBe(false);
+  expect(isPublicPath("/dashboard")).toBe(false);
   expect(isPublicPath("/login/extra")).toBe(false);
 });
 

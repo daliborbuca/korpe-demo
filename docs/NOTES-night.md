@@ -14,4 +14,21 @@ Na nacrta sa statusom `draft` dodaću Approve i Reject, bez poziva modela. Odobr
 
 Korak 5 urađen. Testovi i build prošli. Nema Anthropic poziva.
 
+## Korak 6 — plan
+
+Napraviću `/reviews` listu (jezik, ocena, kategorija) i detalj gde Claude razvrsta recenziju i predloži odgovor na jeziku recenzije, sa zod i `llm_calls.purpose` `review_reply:<id>` ili `:invalid`. Klasifikacija ide u postojeću kolonu `reviews.category`. Tabela nema kolone za tekst odgovora ni za odobrenje, pa SQL za to ide ovde, a UI drži predloženi odgovor posle generisanja i Approve/Reject menja samo kategoriju (reject je briše). Testovi za prompt i parse, bez live API poziva.
+
+Predloženi SQL (nije primenjen, nema migracije):
+
+```sql
+alter table public.reviews
+  add column reply_body text,
+  add column reply_status text check (reply_status is null or reply_status in ('draft', 'approved', 'rejected')),
+  add column reply_approved_at timestamptz,
+  add column reply_approved_by uuid;
+```
+
+Korak 6 urađen. Testovi i build prošli. Nema live Anthropic poziva. Odgovor se vidi posle Generate; u bazi ostaje samo `category`.
+
+
 ---
