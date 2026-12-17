@@ -10,11 +10,13 @@ import { recordLlmCall } from "@/lib/llm/record-call";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { getCartDetail, isCartId } from "./data";
+import { applyDraftDecision, type DraftDecision } from "./draft-status";
 
 export type DraftActionState = {
   ok: boolean;
   error: string | null;
   saved?: boolean;
+  decided?: "approved" | "rejected";
 };
 
 const UUID_RE =
@@ -166,4 +168,85 @@ export async function saveDraft(
 
   revalidatePath(cartPath(draft.cart_id));
   return { ok: true, error: null, saved: true };
+}
+
+export async function decideDraft(
+  _prev: DraftActionState,
+  formData: FormData,
+): Promise<DraftActionState> {
+  const draftId = String(formData.get("draftId") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  if (!UUID_RE.test(draftId)) {
+    return { ok: false, error: "This draft was not found." };
+  }
+  if (decision !== "approve" && decision !== "reject") {
+    return { ok: false, error: "Unknown decision." };
+  }
+
+  const auth = await requireUser();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Sign in required." };
+  }
+
+  const { data: draft, error: loadError } = await auth.supabase
+    .from("email_drafts")
+    .select("id, cart_id, status")
+    .eq("id", draftId)
+    .maybeSingle();
+
+  if (loadError || !draft) {
+    return { ok: false, error: "This draft was not found." };
+  }
+
+  const { data: cart, error: cartLoadError } = await auth.supabase
+    .from("carts")
+    .select("status")
+    .eq("id", draft.cart_id)
+    .maybeSingle();
+
+  if (cartLoadError || !cart) {
+    return { ok: false, error: "This cart was not found." };
+  }
+  const cartStatus = cart.status;
+
+  const next = applyDraftDecision(
+    { draftStatus: draft.status, cartStatus },
+    decision as DraftDecision,
+  );
+  if (!next.ok) {
+    return { ok: false, error: next.error };
+  }
+
+  const draftUpdate = next.setApprovedMeta
+    ? {
+        status: next.draftStatus,
+        approved_at: new Date().toISOString(),
+        approved_by: auth.user.id,
+      }
+    : { status: next.draftStatus };
+
+  const { error: draftError } = await auth.supabase
+    .from("email_drafts")
+    .update(draftUpdate)
+    .eq("id", draftId)
+    .eq("status", "draft");
+
+  if (draftError) {
+    return { ok: false, error: "Could not update the draft." };
+  }
+
+  if (next.cartStatus === "contacted" && cartStatus !== "contacted") {
+    const { error: cartError } = await auth.supabase
+      .from("carts")
+      .update({ status: "contacted" })
+      .eq("id", draft.cart_id);
+
+    if (cartError) {
+      return { ok: false, error: "The draft was updated but the cart status was not." };
+    }
+  }
+
+  revalidatePath(cartPath(draft.cart_id));
+  revalidatePath("/carts");
+  return { ok: true, error: null, decided: next.draftStatus };
 }

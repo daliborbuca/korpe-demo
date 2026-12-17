@@ -1,7 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { generateDraft, saveDraft, type DraftActionState } from "@/lib/carts/actions";
+import {
+  decideDraft,
+  generateDraft,
+  saveDraft,
+  type DraftActionState,
+} from "@/lib/carts/actions";
 
 export type EditableDraft = {
   id: string;
@@ -26,6 +31,18 @@ function StatusMessage({ state }: { state: DraftActionState }) {
       <p className="text-sm text-emerald-700 dark:text-emerald-400">Draft saved.</p>
     );
   }
+  if (state.ok && state.decided === "approved") {
+    return (
+      <p className="text-sm text-emerald-700 dark:text-emerald-400">
+        Draft approved. The cart is marked contacted. Nothing was sent.
+      </p>
+    );
+  }
+  if (state.ok && state.decided === "rejected") {
+    return (
+      <p className="text-sm text-emerald-700 dark:text-emerald-400">Draft rejected.</p>
+    );
+  }
   return null;
 }
 
@@ -41,7 +58,9 @@ export function DraftPanel({
     idle,
   );
   const [saveState, saveAction, saving] = useActionState(saveDraft, idle);
+  const [decideState, decideAction, deciding] = useActionState(decideDraft, idle);
   const editable = latestDraft?.status === "draft" ? latestDraft : null;
+  const busy = generating || saving || deciding;
 
   return (
     <section className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
@@ -53,7 +72,7 @@ export function DraftPanel({
           <input type="hidden" name="cartId" value={cartId} />
           <button
             type="submit"
-            disabled={generating}
+            disabled={busy}
             className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
           >
             {generating ? "Generating…" : "Generate draft"}
@@ -65,8 +84,10 @@ export function DraftPanel({
         is sent to the customer.
       </p>
       <StatusMessage state={generateState} />
+      <StatusMessage state={decideState} />
       {editable ? (
-        <form key={editable.id} action={saveAction} className="mt-3 flex flex-col gap-3">
+        <div className="mt-3 flex flex-col gap-3">
+        <form key={editable.id} action={saveAction} className="flex flex-col gap-3">
           <input type="hidden" name="draftId" value={editable.id} />
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-xs text-zinc-500">Subject</span>
@@ -92,7 +113,7 @@ export function DraftPanel({
           <div className="flex items-center gap-3">
             <button
               type="submit"
-              disabled={saving || generating}
+              disabled={busy}
               className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
             >
               {saving ? "Saving…" : "Save draft"}
@@ -100,6 +121,28 @@ export function DraftPanel({
             <StatusMessage state={saveState} />
           </div>
         </form>
+        <form action={decideAction} className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="draftId" value={editable.id} />
+          <button
+            type="submit"
+            name="decision"
+            value="approve"
+            disabled={busy}
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {deciding ? "Updating…" : "Approve"}
+          </button>
+          <button
+            type="submit"
+            name="decision"
+            value="reject"
+            disabled={busy}
+            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          >
+            Reject
+          </button>
+        </form>
+        </div>
       ) : (
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
           {latestDraft

@@ -37,9 +37,9 @@ Svaki korak radi posebno. Na početku koraka napiši agentu: "Radimo korak N iz 
 
 ## Korak 5: Odobravanje
 
-- [ ] Statusi nacrta: draft, approved, rejected
-- [ ] Ko je i kada odobrio se upisuje
-- [ ] Korpa sa odobrenim mejlom dobija status "contacted"
+- [x] Statusi nacrta: draft, approved, rejected
+- [x] Ko je i kada odobrio se upisuje
+- [x] Korpa sa odobrenim mejlom dobija status "contacted"
 
 ## Korak 6: Recenzije
 

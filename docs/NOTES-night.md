@@ -8,4 +8,10 @@ Napraviću prompt iz imena kupca i stavki korpe, na jeziku kupca, sa pravilom da
 
 Korak 4 urađen. Cene Haiku 5.5: $0.10 / $0.50 po MTok do 100k ulaza, $0.50 / $2.50 preko 100k. Izvor: https://platform.claude.com/docs/en/about-claude/pricing. Structured output preko `client.messages.parse` + `jsonSchemaOutputFormat`. Testovi i build prošli. Nema live Anthropic poziva.
 
+## Korak 5 — plan
+
+Na nacrta sa statusom `draft` dodaću Approve i Reject, bez poziva modela. Odobrenje upisuje `approved_by` (id ulogovanog korisnika) i `approved_at`, menja status nacrta u `approved`, a korpu u `contacted`. Odbijanje samo stavlja `rejected` i ne dira korpu. P internally, čista funkcija za prelaz statusa ide u test, a UI ne šalje mejl kupcu.
+
+Korak 5 urađen. Testovi i build prošli. Nema Anthropic poziva.
+
 ---
