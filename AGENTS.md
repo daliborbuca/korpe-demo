@@ -33,6 +33,7 @@ Interni alat za tim podrške i marketinga:
 
 - Meni odgovaraj na srpskom, kratko i jasno. Kod, komentari, nazivi i commit poruke su na engleskom.
 - Pre svake veće izmene napiši plan u 3 do 5 rečenica i sačekaj da potvrdim.
+- Nikad ne spajaj granu u main i ne guraj direktno na main bez mog izričitog odobrenja u četu ('može' ili 'spoji'). Kad završiš posao na grani, pushuj granu, pošalji izveštaj i čekaj. Izuzetak su samo sitnice za koje ti izričito kažem 'commit i push na main'.
 - Radi u malim koracima. Posle svakog koraka aplikacija mora da se pokrene bez greške.
 - Nikad ne stavljaj ključeve u kod ni u Git. Sve tajne idu u `web/.env.local`, a u `web/.env.example` samo nazivi promenljivih.
 - `ANTHROPIC_API_KEY` i `SUPABASE_SERVICE_ROLE_KEY` se koriste samo na serveru, nikad u kodu koji ide u browser.
