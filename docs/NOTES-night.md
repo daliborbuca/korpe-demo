@@ -30,5 +30,28 @@ alter table public.reviews
 
 Korak 6 urađen. Testovi i build prošli. Nema live Anthropic poziva. Odgovor se vidi posle Generate; u bazi ostaje samo `category`.
 
+## Korak 7 — plan
+
+Napraviću `/dashboard` sa brojem kontaktiranih korpi, brojem odobrenih mejlova, EUR vrednošću tih korpi preko `exchange_rates`, i troškom modela ukupno plus lista po pozivu. Agregacija je čista funkcija sa testom. Nema Anthropic poziva. Header dobija link Dashboard.
+
+Korak 7 urađen. Testovi i build prošli.
+
+---
+
+## Kraj noći
+
+**Urađeno:** Koraci 4, 5, 6 i 7 na grani `night-steps-4-7`. `origin/main` nije diran. Live Anthropic pozivi: 0 od budžeta 10 (testovi mockuju / ne zovu API).
+
+**Nije urađeno:** merž u main; SQL za `reviews.reply_*` nije primenjen; nema live smoke nacrta na hrvatskom (nema sesije u ovom runu).
+
+**Šta Dalibor treba da proveri**
+1. Login magic linkom, pa `/carts` — bez sesije `/carts/[id]` ide na login.
+2. Otvori HR korpu, Generate draft, proveri da je mejl na hrvatskom, izmeni, Save draft.
+3. Approve — korpa postaje `contacted`, mejl `approved`. Ništa se ne šalje kupcu.
+4. `/reviews` — jedna recenzija, Generate reply, vidi klasifikaciju i tekst (tekst se ne čuva u bazi dok se ne primeni SQL iz Koraka 6).
+5. `/dashboard` — contacted broj, odobreni mejlovi, EUR zbir, trošak modela (posle generate poziva).
+
+Cene Haiku 5.5: $0.10 / $0.50 po MTok do 100k ulaza, $0.50 / $2.50 preko 100k. Izvor: https://platform.claude.com/docs/en/about-claude/pricing
+
 
 ---

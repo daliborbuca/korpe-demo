@@ -1,5 +1,4 @@
 import { createClient } from "@/lib/supabase/server";
-import type { ReviewCategory } from "@/lib/llm/review-reply-schema";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -86,8 +85,4 @@ export async function getReviewDetail(id: string): Promise<ReviewDetail | null> 
 
   if (error || !data) return null;
   return mapReview(data as ReviewRow);
-}
-
-export function isReviewCategory(value: string): value is ReviewCategory {
-  return value === "praise" || value === "complaint" || value === "question";
 }

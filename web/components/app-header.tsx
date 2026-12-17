@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LogoutButton } from "@/components/logout-button";
-import { CARTS_PATH, REVIEWS_PATH } from "@/lib/auth/paths";
+import { CARTS_PATH, DASHBOARD_PATH, REVIEWS_PATH } from "@/lib/auth/paths";
 
 export function AppHeader() {
   return (
@@ -21,6 +21,12 @@ export function AppHeader() {
             className="font-medium text-zinc-800 hover:text-zinc-950 dark:text-zinc-200 dark:hover:text-white"
           >
             Reviews
+          </Link>
+          <Link
+            href={DASHBOARD_PATH}
+            className="font-medium text-zinc-800 hover:text-zinc-950 dark:text-zinc-200 dark:hover:text-white"
+          >
+            Dashboard
           </Link>
         </nav>
       </div>

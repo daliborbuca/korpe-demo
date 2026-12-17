@@ -49,8 +49,8 @@ Svaki korak radi posebno. Na početku koraka napiši agentu: "Radimo korak N iz 
 
 ## Korak 7: Pregled
 
-- [ ] `/dashboard`: obrađene korpe, odobreni mejlovi, vrednost kontaktiranih korpi, trošak poziva modela ukupno i po pozivu
-- [ ] Test za računanje troška
+- [x] `/dashboard`: obrađene korpe, odobreni mejlovi, vrednost kontaktiranih korpi, trošak poziva modela ukupno i po pozivu
+- [x] Test za računanje troška
 
 ## Korak 8: Login
 
