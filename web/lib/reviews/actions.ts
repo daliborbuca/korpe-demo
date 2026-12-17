@@ -8,18 +8,27 @@ import { reviewReplyPurpose } from "@/lib/llm/purpose";
 import { recordLlmCall } from "@/lib/llm/record-call";
 import { buildReviewReplyPrompt } from "@/lib/llm/review-reply-prompt";
 import { createClient } from "@/lib/supabase/server";
-import { getReviewDetail, isReviewId } from "./data";
+import { getReviewDetail } from "./data";
+import {
+  applyReviewReplyDecision,
+  parseDecideReviewReplyInput,
+  parseReviewIdInput,
+  parseSaveReviewReplyInput,
+} from "./reply-status";
 
 export type ReviewActionState = {
   ok: boolean;
   error: string | null;
   category?: string;
-  reply?: string;
-  language?: string;
+  saved?: boolean;
   decided?: "approved" | "rejected";
 };
 
 const idleError = (error: string): ReviewActionState => ({ ok: false, error });
+
+function reviewPaths(reviewId: string) {
+  return ["/reviews", `/reviews/${reviewId}`] as const;
+}
 
 async function requireUser() {
   const supabase = await createClient();
@@ -34,10 +43,11 @@ export async function generateReviewReply(
   _prev: ReviewActionState,
   formData: FormData,
 ): Promise<ReviewActionState> {
-  const reviewId = String(formData.get("reviewId") ?? "");
-  if (!isReviewId(reviewId)) {
-    return idleError("This review was not found.");
+  const parsedId = parseReviewIdInput(formData);
+  if (!parsedId.ok) {
+    return idleError(parsedId.error);
   }
+  const reviewId = parsedId.data.reviewId;
 
   const auth = await requireUser();
   if (auth.error || !auth.supabase) {
@@ -87,35 +97,34 @@ export async function generateReviewReply(
 
   const { error } = await auth.supabase
     .from("reviews")
-    .update({ category: result.draft.category })
+    .update({
+      category: result.draft.category,
+      reply_body: result.draft.reply,
+      reply_status: "draft",
+      reply_approved_at: null,
+      reply_approved_by: null,
+    })
     .eq("id", reviewId);
 
   if (error) {
-    return idleError("Could not save the classification.");
+    return idleError("Could not save the reply draft.");
   }
 
-  revalidatePath("/reviews");
-  revalidatePath(`/reviews/${reviewId}`);
+  for (const path of reviewPaths(reviewId)) revalidatePath(path);
   return {
     ok: true,
     error: null,
     category: result.draft.category,
-    reply: result.draft.reply,
-    language: result.draft.language,
   };
 }
 
-export async function decideReviewReply(
+export async function saveReviewReply(
   _prev: ReviewActionState,
   formData: FormData,
 ): Promise<ReviewActionState> {
-  const reviewId = String(formData.get("reviewId") ?? "");
-  const decision = String(formData.get("decision") ?? "");
-  if (!isReviewId(reviewId)) {
-    return idleError("This review was not found.");
-  }
-  if (decision !== "approve" && decision !== "reject") {
-    return idleError("Unknown decision.");
+  const parsed = parseSaveReviewReplyInput(formData);
+  if (!parsed.ok) {
+    return idleError(parsed.error);
   }
 
   const auth = await requireUser();
@@ -123,29 +132,75 @@ export async function decideReviewReply(
     return idleError(auth.error ?? "Sign in required.");
   }
 
-  const review = await getReviewDetail(reviewId);
+  const review = await getReviewDetail(parsed.data.reviewId);
+  if (!review) {
+    return idleError("This review was not found.");
+  }
+  if (review.replyStatus !== "draft") {
+    return idleError("Only a draft can be edited.");
+  }
+
+  const { error } = await auth.supabase
+    .from("reviews")
+    .update({ reply_body: parsed.data.body })
+    .eq("id", parsed.data.reviewId)
+    .eq("reply_status", "draft");
+
+  if (error) {
+    return idleError("Could not save the reply draft.");
+  }
+
+  for (const path of reviewPaths(parsed.data.reviewId)) revalidatePath(path);
+  return { ok: true, error: null, saved: true };
+}
+
+export async function decideReviewReply(
+  _prev: ReviewActionState,
+  formData: FormData,
+): Promise<ReviewActionState> {
+  const parsed = parseDecideReviewReplyInput(formData);
+  if (!parsed.ok) {
+    return idleError(parsed.error);
+  }
+
+  const auth = await requireUser();
+  if (auth.error || !auth.supabase) {
+    return idleError(auth.error ?? "Sign in required.");
+  }
+
+  const review = await getReviewDetail(parsed.data.reviewId);
   if (!review) {
     return idleError("This review was not found.");
   }
 
-  if (decision === "reject") {
-    const { error } = await auth.supabase
-      .from("reviews")
-      .update({ category: null })
-      .eq("id", reviewId);
-    if (error) {
-      return idleError("Could not reject the classification.");
-    }
-    revalidatePath("/reviews");
-    revalidatePath(`/reviews/${reviewId}`);
-    return { ok: true, error: null, decided: "rejected" };
+  const next = applyReviewReplyDecision(review.replyStatus, parsed.data.decision);
+  if (!next.ok) {
+    return idleError(next.error);
   }
 
-  if (!review.category) {
-    return idleError("Generate a reply before approving.");
+  const update = next.setApprovedMeta
+    ? {
+        reply_status: next.replyStatus,
+        reply_approved_at: new Date().toISOString(),
+        reply_approved_by: auth.user.id,
+      }
+    : {
+        reply_status: next.replyStatus,
+        reply_approved_at: null,
+        reply_approved_by: null,
+      };
+
+  const { error } = await auth.supabase
+    .from("reviews")
+    .update(update)
+    .eq("id", parsed.data.reviewId)
+    .eq("reply_status", "draft");
+
+  if (error) {
+    return idleError("Could not update the reply.");
   }
 
-  revalidatePath("/reviews");
-  revalidatePath(`/reviews/${reviewId}`);
-  return { ok: true, error: null, decided: "approved", category: review.category };
+  for (const path of reviewPaths(parsed.data.reviewId)) revalidatePath(path);
+  revalidatePath("/dashboard");
+  return { ok: true, error: null, decided: next.replyStatus };
 }

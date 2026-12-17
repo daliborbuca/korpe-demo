@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   contactedCartsValueEur,
   countApprovedEmails,
+  countApprovedReplies,
   countContactedCarts,
   totalModelCostUsd,
 } from "./stats";
@@ -25,6 +26,15 @@ test("counts contacted carts and approved emails", () => {
       { status: "approved" },
       { status: "rejected" },
       { status: "approved" },
+    ]),
+  ).toBe(2);
+  expect(
+    countApprovedReplies([
+      { replyStatus: null },
+      { replyStatus: "draft" },
+      { replyStatus: "approved" },
+      { replyStatus: "rejected" },
+      { replyStatus: "approved" },
     ]),
   ).toBe(2);
 });

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { REVIEWS_PATH } from "@/lib/auth/paths";
 import { getReviewDetail } from "@/lib/reviews/data";
 import { formatAbandonedAt } from "@/lib/carts/format";
 import { ReplyPanel } from "./reply-panel";
@@ -20,7 +19,7 @@ export default function ReviewDetailPage({
     <main className="px-6 py-6">
       <p className="mb-4">
         <Link
-          href={REVIEWS_PATH}
+          href="/reviews"
           className="text-sm text-zinc-600 underline underline-offset-2 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
         >
           ← Reviews
@@ -61,7 +60,12 @@ async function ReviewDetail({
           {review.body}
         </p>
       </section>
-      <ReplyPanel reviewId={review.id} category={review.category} />
+      <ReplyPanel
+        reviewId={review.id}
+        category={review.category}
+        replyBody={review.replyBody}
+        replyStatus={review.replyStatus}
+      />
     </div>
   );
 }

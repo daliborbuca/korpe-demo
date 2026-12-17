@@ -2,6 +2,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { getReviewList } from "@/lib/reviews/data";
+import { replyStatusLabel } from "@/lib/reviews/reply-status";
 
 export const metadata = {
   title: "Reviews",
@@ -57,13 +58,16 @@ async function ReviewsTable() {
               <p className="text-sm break-words text-zinc-900 dark:text-zinc-50">
                 {reviewPreview(review.body)}
               </p>
-              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                {review.language.toUpperCase()}
-                {" · "}
-                <span className="tabular-nums">{review.rating}/5</span>
-                {" · "}
-                {reviewCategoryLabel(review.category)}
-              </p>
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <p className="min-w-0 text-sm text-zinc-600 dark:text-zinc-400">
+                  {review.language.toUpperCase()}
+                  {" · "}
+                  <span className="tabular-nums">{review.rating}/5</span>
+                  {" · "}
+                  {reviewCategoryLabel(review.category)}
+                </p>
+                <ReplyStatusBadge status={review.replyStatus} />
+              </div>
             </Link>
           </li>
         ))}
@@ -76,6 +80,7 @@ async function ReviewsTable() {
               <th className="px-4 py-2.5">Language</th>
               <th className="px-4 py-2.5">Rating</th>
               <th className="px-4 py-2.5">Category</th>
+              <th className="px-4 py-2.5">Reply</th>
             </tr>
           </thead>
           <tbody>
@@ -101,6 +106,9 @@ async function ReviewsTable() {
                 <td className="px-4 py-2.5 text-zinc-700 dark:text-zinc-300">
                   {review.category ?? "—"}
                 </td>
+                <td className="px-4 py-2.5">
+                  <ReplyStatusBadge status={review.replyStatus} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -117,4 +125,26 @@ function reviewPreview(body: string): string {
 function reviewCategoryLabel(category: string | null): string {
   if (!category) return "Not classified";
   return category.charAt(0).toUpperCase() + category.slice(1);
+}
+
+function ReplyStatusBadge({ status }: { status: string | null }) {
+  const label = replyStatusLabel(status);
+  if (label === "—") {
+    return <span className="text-sm text-zinc-500">{label}</span>;
+  }
+  const approved = status === "approved";
+  const rejected = status === "rejected";
+  return (
+    <span
+      className={
+        approved
+          ? "inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+          : rejected
+            ? "inline-flex rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+            : "inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+      }
+    >
+      {label}
+    </span>
+  );
 }

@@ -13,6 +13,8 @@ export type ReviewListItem = {
   body: string;
   productName: string | null;
   createdAt: string;
+  replyBody: string | null;
+  replyStatus: string | null;
 };
 
 export type ReviewDetail = ReviewListItem;
@@ -24,6 +26,8 @@ type ReviewRow = {
   category: string | null;
   body: string;
   created_at: string;
+  reply_body: string | null;
+  reply_status: string | null;
   product: { name: string } | { name: string }[] | null;
 };
 
@@ -41,6 +45,8 @@ function mapReview(row: ReviewRow): ReviewListItem {
     body: row.body,
     productName: one(row.product)?.name ?? null,
     createdAt: row.created_at,
+    replyBody: row.reply_body,
+    replyStatus: row.reply_status,
   };
 }
 
@@ -51,6 +57,8 @@ const SELECT = `
   category,
   body,
   created_at,
+  reply_body,
+  reply_status,
   product:products ( name )
 `;
 

@@ -17,7 +17,7 @@ export default function DashboardPage() {
           Dashboard
         </h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Contacted carts, approved emails, and model spend.
+          Contacted carts, approved emails, approved replies, and model spend.
         </p>
       </div>
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading dashboard…</p>}>
@@ -42,9 +42,10 @@ async function DashboardBody() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Stat label="Contacted carts" value={String(stats.contactedCarts)} />
         <Stat label="Approved emails" value={String(stats.approvedEmails)} />
+        <Stat label="Approved replies" value={String(stats.approvedReplies)} />
         <Stat
           label="Contacted cart value"
           value={formatMoney(stats.contactedValueEur, "EUR")}

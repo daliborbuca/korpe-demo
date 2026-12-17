@@ -21,6 +21,12 @@ export function countApprovedEmails(
   return drafts.filter((draft) => draft.status === "approved").length;
 }
 
+export function countApprovedReplies(
+  reviews: readonly { replyStatus: string | null }[],
+): number {
+  return reviews.filter((review) => review.replyStatus === "approved").length;
+}
+
 export function contactedCartsValueEur(
   carts: readonly DashboardCart[],
   rates: Map<string, number>,

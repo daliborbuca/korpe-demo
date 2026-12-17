@@ -3,6 +3,7 @@ import { parseNumber } from "@/lib/money";
 import {
   contactedCartsValueEur,
   countApprovedEmails,
+  countApprovedReplies,
   countContactedCarts,
   parseCostUsd,
   totalModelCostUsd,
@@ -22,6 +23,7 @@ export type DashboardCall = {
 export type DashboardStats = {
   contactedCarts: number;
   approvedEmails: number;
+  approvedReplies: number;
   contactedValueEur: number;
   modelCostUsd: number;
   calls: DashboardCall[];
@@ -37,25 +39,28 @@ export async function getDashboardStats(): Promise<
   { stats: DashboardStats; error: false } | { stats: null; error: true }
 > {
   const supabase = await createClient();
-  const [cartsResult, draftsResult, ratesResult, callsResult] = await Promise.all([
-    supabase.from("carts").select(
-      `
+  const [cartsResult, draftsResult, reviewsResult, ratesResult, callsResult] =
+    await Promise.all([
+      supabase.from("carts").select(
+        `
       status,
       currency,
       items:cart_items ( quantity, unit_price )
     `,
-    ),
-    supabase.from("email_drafts").select("status"),
-    supabase.from("exchange_rates").select("currency, eur_per_unit"),
-    supabase
-      .from("llm_calls")
-      .select("id, model, purpose, input_tokens, output_tokens, cost_usd, created_at")
-      .order("created_at", { ascending: false }),
-  ]);
+      ),
+      supabase.from("email_drafts").select("status"),
+      supabase.from("reviews").select("reply_status"),
+      supabase.from("exchange_rates").select("currency, eur_per_unit"),
+      supabase
+        .from("llm_calls")
+        .select("id, model, purpose, input_tokens, output_tokens, cost_usd, created_at")
+        .order("created_at", { ascending: false }),
+    ]);
 
   if (
     cartsResult.error ||
     draftsResult.error ||
+    reviewsResult.error ||
     ratesResult.error ||
     callsResult.error
   ) {
@@ -90,6 +95,11 @@ export async function getDashboardStats(): Promise<
     stats: {
       contactedCarts: countContactedCarts(carts),
       approvedEmails: countApprovedEmails(draftsResult.data ?? []),
+      approvedReplies: countApprovedReplies(
+        (reviewsResult.data ?? []).map((row) => ({
+          replyStatus: row.reply_status,
+        })),
+      ),
       contactedValueEur: contactedCartsValueEur(carts, rates),
       modelCostUsd: totalModelCostUsd(calls),
       calls,

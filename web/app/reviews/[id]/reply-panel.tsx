@@ -4,8 +4,10 @@ import { useActionState } from "react";
 import {
   decideReviewReply,
   generateReviewReply,
+  saveReviewReply,
   type ReviewActionState,
 } from "@/lib/reviews/actions";
+import { replyStatusLabel } from "@/lib/reviews/reply-status";
 
 const idle: ReviewActionState = { ok: false, error: null };
 
@@ -17,25 +19,21 @@ function StatusMessage({ state }: { state: ReviewActionState }) {
       </p>
     );
   }
+  if (state.ok && state.saved) {
+    return (
+      <p className="text-sm text-emerald-700 dark:text-emerald-400">Draft saved.</p>
+    );
+  }
   if (state.ok && state.decided === "approved") {
     return (
       <p className="text-sm text-emerald-700 dark:text-emerald-400">
-        Classification kept. Reply text is not stored in the database yet.
+        Reply approved. Nothing was posted publicly.
       </p>
     );
   }
   if (state.ok && state.decided === "rejected") {
     return (
-      <p className="text-sm text-emerald-700 dark:text-emerald-400">
-        Classification cleared.
-      </p>
-    );
-  }
-  if (state.ok && state.reply) {
-    return (
-      <p className="text-sm text-emerald-700 dark:text-emerald-400">
-        Reply drafted. Category saved as {state.category}.
-      </p>
+      <p className="text-sm text-emerald-700 dark:text-emerald-400">Reply rejected.</p>
     );
   }
   return null;
@@ -44,21 +42,25 @@ function StatusMessage({ state }: { state: ReviewActionState }) {
 export function ReplyPanel({
   reviewId,
   category,
+  replyBody,
+  replyStatus,
 }: {
   reviewId: string;
   category: string | null;
+  replyBody: string | null;
+  replyStatus: string | null;
 }) {
   const [generateState, generateAction, generating] = useActionState(
     generateReviewReply,
     idle,
   );
+  const [saveState, saveAction, saving] = useActionState(saveReviewReply, idle);
   const [decideState, decideAction, deciding] = useActionState(
     decideReviewReply,
     idle,
   );
-  const busy = generating || deciding;
-  const reply = generateState.ok ? generateState.reply : undefined;
-  const replyCategory = generateState.category ?? category;
+  const editable = replyStatus === "draft";
+  const busy = generating || saving || deciding;
 
   return (
     <section className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
@@ -82,47 +84,69 @@ export function ReplyPanel({
         Nothing is posted publicly.
       </p>
       <p className="mb-3 text-sm text-zinc-700 dark:text-zinc-300">
-        Category: {replyCategory ?? "—"}
+        Category: {category ?? "—"}
+        {replyStatus ? ` · ${replyStatusLabel(replyStatus)}` : ""}
       </p>
       <StatusMessage state={generateState} />
       <StatusMessage state={decideState} />
-      {reply ? (
-        <label className="mt-3 flex flex-col gap-1 text-sm">
-          <span className="text-xs text-zinc-500">Proposed reply</span>
-          <textarea
-            readOnly
-            value={reply}
-            rows={8}
-            className="rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
-          />
-        </label>
+      {editable ? (
+        <div className="mt-3 flex flex-col gap-3">
+          <form
+            key={replyBody ?? "empty"}
+            action={saveAction}
+            className="flex flex-col gap-3"
+          >
+            <input type="hidden" name="reviewId" value={reviewId} />
+            <label className="flex flex-col gap-1 text-sm">
+              <span className="text-xs text-zinc-500">Reply</span>
+              <textarea
+                name="body"
+                defaultValue={replyBody ?? ""}
+                required
+                rows={8}
+                className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+              />
+            </label>
+            <div className="flex items-center gap-3">
+              <button
+                type="submit"
+                disabled={busy}
+                className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+              >
+                {saving ? "Saving…" : "Save draft"}
+              </button>
+              <StatusMessage state={saveState} />
+            </div>
+          </form>
+          <form action={decideAction} className="flex flex-wrap items-center gap-3">
+            <input type="hidden" name="reviewId" value={reviewId} />
+            <button
+              type="submit"
+              name="decision"
+              value="approve"
+              disabled={busy}
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {deciding ? "Updating…" : "Approve"}
+            </button>
+            <button
+              type="submit"
+              name="decision"
+              value="reject"
+              disabled={busy}
+              className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            >
+              Reject
+            </button>
+          </form>
+        </div>
       ) : (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Generate a reply to review it here. The text is shown after generation;
-          only the category is saved in the current schema.
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+          {replyBody
+            ? "The latest reply is no longer a draft. Generate a new one to edit."
+            : "No draft yet. Generate one to review it here."}
         </p>
       )}
-      <form action={decideAction} className="mt-4 flex flex-wrap items-center gap-3">
-        <input type="hidden" name="reviewId" value={reviewId} />
-        <button
-          type="submit"
-          name="decision"
-          value="approve"
-          disabled={busy}
-          className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          Approve
-        </button>
-        <button
-          type="submit"
-          name="decision"
-          value="reject"
-          disabled={busy}
-          className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
-        >
-          Reject
-        </button>
-      </form>
     </section>
   );
 }
