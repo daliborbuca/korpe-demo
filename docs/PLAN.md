@@ -19,9 +19,9 @@ Svaki korak radi posebno. Na početku koraka napiši agentu: "Radimo korak N iz 
 
 ## Korak 2: Baza
 
-- [ ] SQL migracija sa tabelama: products, customers, carts, cart_items, email_drafts, reviews, llm_calls
-- [ ] RLS uključen na svim tabelama, pristup samo ulogovanim korisnicima
-- [ ] Seed skripta: 12 proizvoda, 40 napuštenih korpi iz najmanje 6 zemalja, 25 recenzija na više jezika, sve izmišljeno
+- [x] SQL migracija sa tabelama: products, customers, carts, cart_items, email_drafts, reviews, llm_calls, exchange_rates
+- [x] RLS uključen na svim tabelama, pristup samo ulogovanim korisnicima
+- [x] Seed skripta: 12 proizvoda, 40 napuštenih korpi iz najmanje 6 zemalja, 25 recenzija na više jezika, sve izmišljeno
 
 ## Korak 3: Lista i detalj korpe
 
