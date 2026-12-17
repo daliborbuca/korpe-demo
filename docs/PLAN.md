@@ -30,10 +30,10 @@ Svaki korak radi posebno. Na početku koraka napiši agentu: "Radimo korak N iz 
 
 ## Korak 4: Mejl za napuštenu korpu
 
-- [ ] Funkcija koja pravi prompt iz podataka korpe (sa testom)
-- [ ] Server action poziva Claude, proverava odgovor zod šemom (subject, body, language) i upisuje nacrt
-- [ ] Token i trošak upisani u llm_calls
-- [ ] Na stranici korpe: dugme "Generate draft", nacrt se može izmeniti
+- [x] Funkcija koja pravi prompt iz podataka korpe (sa testom)
+- [x] Server action poziva Claude, proverava odgovor zod šemom (subject, body, language) i upisuje nacrt
+- [x] Token i trošak upisani u llm_calls
+- [x] Na stranici korpe: dugme "Generate draft", nacrt se može izmeniti
 
 ## Korak 5: Odobravanje
 

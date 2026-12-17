@@ -6,6 +6,9 @@ import { CARTS_PATH } from "@/lib/auth/paths";
 import { getCartDetail, type CartDetail } from "@/lib/carts/data";
 import { formatAbandonedAt } from "@/lib/carts/format";
 import { formatMoney } from "@/lib/money";
+import { DraftPanel } from "./draft-panel";
+
+export const maxDuration = 60;
 
 export const metadata = {
   title: "Cart",
@@ -136,6 +139,21 @@ function CartDetailView({ cart }: { cart: CartDetail }) {
           </table>
         )}
       </section>
+
+      <DraftPanel
+        cartId={cart.id}
+        latestDraft={
+          cart.drafts[0]
+            ? {
+                id: cart.drafts[0].id,
+                subject: cart.drafts[0].subject,
+                body: cart.drafts[0].body,
+                language: cart.drafts[0].language,
+                status: cart.drafts[0].status,
+              }
+            : null
+        }
+      />
 
       <section className="overflow-x-auto rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <h2 className="border-b border-zinc-200 px-4 py-3 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:border-zinc-800">

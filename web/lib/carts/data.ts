@@ -25,6 +25,7 @@ export type CartItemDetail = {
 export type EmailDraftSummary = {
   id: string;
   subject: string;
+  body: string;
   status: string;
   language: string;
   createdAt: string;
@@ -76,6 +77,7 @@ type CartDetailRow = CartListRow & {
   drafts: {
     id: string;
     subject: string;
+    body: string;
     status: string;
     language: string;
     created_at: string;
@@ -224,6 +226,7 @@ export async function getCartDetail(id: string): Promise<CartDetail | null> {
         drafts:email_drafts (
           id,
           subject,
+          body,
           status,
           language,
           created_at
@@ -262,6 +265,7 @@ export async function getCartDetail(id: string): Promise<CartDetail | null> {
     .map((draft) => ({
       id: draft.id,
       subject: draft.subject,
+      body: draft.body,
       status: draft.status,
       language: draft.language,
       createdAt: draft.created_at,
