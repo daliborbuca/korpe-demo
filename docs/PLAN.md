@@ -25,8 +25,8 @@ Svaki korak radi posebno. Na početku koraka napiši agentu: "Radimo korak N iz 
 
 ## Korak 3: Lista i detalj korpe
 
-- [ ] `/carts`: tabela sa kupcem, zemljom, vrednošću, datumom i statusom, filter po zemlji i statusu
-- [ ] `/carts/[id]`: stavke korpe, podaci kupca, istorija mejlova
+- [x] `/carts`: tabela sa kupcem, zemljom, vrednošću, datumom i statusom, filter po zemlji i statusu
+- [x] `/carts/[id]`: stavke korpe, podaci kupca, istorija mejlova
 
 ## Korak 4: Mejl za napuštenu korpu
 
