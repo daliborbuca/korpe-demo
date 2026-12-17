@@ -54,8 +54,10 @@ Svaki korak radi posebno. Na početku koraka napiši agentu: "Radimo korak N iz 
 
 ## Korak 8: Login
 
-- [ ] Supabase magic link, kao u Plemenitom
-- [ ] Sve stranice osim `/login` traže prijavu
+- [x] Supabase magic link, kao u Plemenitom
+- [x] Sve stranice osim `/login` traže prijavu
+
+Napomena: Korak 8 je urađen pre Koraka 3, da lista korpi od starta ide iza prijave.
 
 ## Korak 9: Objava
 
