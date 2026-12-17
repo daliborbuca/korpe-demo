@@ -7,7 +7,9 @@ export function reviewReplyPurpose(reviewId: string, invalid: boolean): string {
 }
 
 export function formatPurposeLabel(purpose: string): string {
-  if (purpose.startsWith("cart_email")) return "Cart email";
-  if (purpose.startsWith("review_reply")) return "Review reply";
-  return "Model call";
+  const failed = purpose.endsWith(":invalid");
+  let label = "Model call";
+  if (purpose.startsWith("cart_email")) label = "Cart email";
+  else if (purpose.startsWith("review_reply")) label = "Review reply";
+  return failed ? `${label} (failed)` : label;
 }

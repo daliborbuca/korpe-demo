@@ -30,7 +30,7 @@ const MARKETS = [
     language: "sl",
     currency: "EUR",
     slots: 7,
-    first: ["Maja", "Luka", "Nina", "Tilen", "Eva", "Jure", "Sara"],
+    first: ["Maja", "Luka", "Nina", "Rok", "Eva", "Jure", "Sara"],
     last: ["Horvat", "Kralj", "Zupan", "Bizjak", "Oblak", "Kos", "Vidmar"],
   },
   {
