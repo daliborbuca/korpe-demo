@@ -76,31 +76,31 @@ const MARKETS = [
 ];
 
 const REVIEWS = [
-  { language: "sl", rating: 5, body: "Odeja je mehka in lepo sede čez kavč. Barva je točno taka kot na sliki." },
-  { language: "sl", rating: 4, body: "Lučka daje toplo svetlobo, samo kabel bi lahko bil daljši." },
-  { language: "sl", rating: 5, body: "Brisače so gostejše, kot sem pričakovala. Po pranju se niso skrčile." },
-  { language: "sl", rating: 3, body: "Svečke lepo dišijo po medu, vendar ena ni gorela enakomerno." },
-  { language: "hr", rating: 5, body: "Deka je mekanija nego što sam mislio. Stigla je uredno zapakirana." },
-  { language: "hr", rating: 2, body: "Šalica je lijepa, ali rub ima malu nazubljenu crtu. Razmišljam o povratu." },
-  { language: "hr", rating: 4, body: "Set ručnika je taman za kupaonicu. Boja se nije oprala." },
-  { language: "hr", rating: 3, body: "Je li ovaj čajnik prikladan za indukciju? U opisu to nisam našao." },
-  { language: "hu", rating: 5, body: "A takaró puha és pont jó méretű a kanapéra. Színe szép." },
-  { language: "hu", rating: 3, body: "A lámpa meleg fényt ad, de a kapcsoló kicsit laza." },
-  { language: "hu", rating: 5, body: "A törölközők vastagok és gyorsan száradnak. Ajánlom." },
-  { language: "hu", rating: 2, body: "A gyertyák illata kellemes, az egyik viszont hamar elfogyott." },
-  { language: "cs", rating: 5, body: "Deka je příjemná a barva sedí k obýváku. Balení bylo poctivé." },
-  { language: "cs", rating: 2, body: "Hrnek je hezký, ale přišel s malou prasklinou u ucha." },
-  { language: "cs", rating: 4, body: "Ručníky jsou husté a po vyprání drží tvar. Jsem spokojená." },
-  { language: "cs", rating: 3, body: "Hodí se konvice i na indukční desku? V popisu to nevidím." },
-  { language: "sk", rating: 5, body: "Deka je mäkká a na gauči sedí výborne. Farba je verná." },
-  { language: "sk", rating: 4, body: "Lampa svieti príjemne, kábel by mohol byť dlhší." },
-  { language: "sk", rating: 5, body: "Uteráky sú hrubšie, než som čakal. Po praní sa nezrazili." },
-  { language: "sk", rating: 2, body: "Sviečky voňajú po mede, jedna však horela nerovnomerne." },
-  { language: "ro", rating: 5, body: "Pătura este moale și arată exact ca în poză. Am așezat-o pe canapea." },
-  { language: "ro", rating: 1, body: "Cana a ajuns cu o fisură mică la toartă. Aș vrea să o înlocuiți." },
-  { language: "ro", rating: 4, body: "Prosoapele sunt groase și s-au uscat repede. Le recomand." },
-  { language: "ro", rating: 3, body: "Setul de borcane e practic, dar capacul unuia se închide greu." },
-  { language: "ro", rating: 4, body: "Lumina lămpii e caldă. Puteți spune dacă becul se poate schimba?" },
+  { product: "Linen Throw Blanket", language: "sl", rating: 5, body: "Odeja Linen Throw Blanket je mehka in lepo sede čez kavč. Barva je točno taka kot na sliki." },
+  { product: "Oak Desk Lamp", language: "sl", rating: 4, body: "Oak Desk Lamp daje toplo svetlobo, samo kabel bi lahko bil daljši." },
+  { product: "Cotton Bath Towel Set", language: "sl", rating: 5, body: "Cotton Bath Towel Set je gostejši, kot sem pričakovala. Po pranju se niso skrčile." },
+  { product: "Beeswax Candle Trio", language: "sl", rating: 3, body: "Beeswax Candle Trio lepo diši po medu, vendar ena svečka ni gorela enakomerno." },
+  { product: "Linen Throw Blanket", language: "hr", rating: 5, body: "Deka Linen Throw Blanket je mekanija nego što sam mislio. Stigla je uredno zapakirana." },
+  { product: "Stoneware Mug Pair", language: "hr", rating: 2, body: "Stoneware Mug Pair je lijep, ali rub šalice ima malu nazubljenu crtu. Razmišljam o povratu." },
+  { product: "Cotton Bath Towel Set", language: "hr", rating: 4, body: "Cotton Bath Towel Set je taman za kupaonicu. Boja se nije oprala." },
+  { product: "Ceramic Pour-Over Kettle", language: "hr", rating: 3, body: "Je li Ceramic Pour-Over Kettle prikladan za indukciju? U opisu to nisam našao." },
+  { product: "Wool Slippers", language: "hu", rating: 5, body: "A Wool Slippers puha és pont jó méretű. Színe szép." },
+  { product: "Oak Desk Lamp", language: "hu", rating: 3, body: "Az Oak Desk Lamp meleg fényt ad, de a kapcsoló kicsit laza." },
+  { product: "Hand Cream Trio", language: "hu", rating: 5, body: "A Hand Cream Trio gyorsan beszívódik. Ajánlom." },
+  { product: "Beeswax Candle Trio", language: "hu", rating: 2, body: "A Beeswax Candle Trio illata kellemes, az egyik viszont hamar elfogyott." },
+  { product: "Linen Napkin Set", language: "cs", rating: 5, body: "Linen Napkin Set je příjemný a barva sedí ke stolu. Balení bylo poctivé." },
+  { product: "Stoneware Mug Pair", language: "cs", rating: 2, body: "Stoneware Mug Pair je hezký, ale jeden hrnek přišel s malou prasklinou u ucha." },
+  { product: "Cedar Hanger Set", language: "cs", rating: 4, body: "Cedar Hanger Set drží tvar a po vybalení hezky voní. Jsem spokojená." },
+  { product: "Ceramic Pour-Over Kettle", language: "cs", rating: 3, body: "Hodí se Ceramic Pour-Over Kettle i na indukční desku? V popisu to nevidím." },
+  { product: "Travel Tea Tin", language: "sk", rating: 5, body: "Travel Tea Tin je praktická na cesty. Farba je verná." },
+  { product: "Oak Desk Lamp", language: "sk", rating: 4, body: "Oak Desk Lamp svieti príjemne, kábel by mohol byť dlhší." },
+  { product: "Cotton Bath Towel Set", language: "sk", rating: 5, body: "Cotton Bath Towel Set je hrubší, než som čakal. Po praní sa nezrazil." },
+  { product: "Beeswax Candle Trio", language: "sk", rating: 2, body: "Beeswax Candle Trio voňa po mede, jedna sviečka však horela nerovnomerne." },
+  { product: "Linen Throw Blanket", language: "ro", rating: 5, body: "Pătura Linen Throw Blanket este moale și arată exact ca în poză. Am așezat-o pe canapea." },
+  { product: "Stoneware Mug Pair", language: "ro", rating: 1, body: "Stoneware Mug Pair a ajuns cu o fisură mică la toarta unei căni. Aș vrea să o înlocuiți." },
+  { product: "Cotton Bath Towel Set", language: "ro", rating: 4, body: "Cotton Bath Towel Set e gros și s-a uscat repede. Le recomand." },
+  { product: "Glass Storage Jars", language: "ro", rating: 3, body: "Setul Glass Storage Jars e practic, dar capacul unuia se închide greu." },
+  { product: "Oak Desk Lamp", language: "ro", rating: 4, body: "Lumina de la Oak Desk Lamp e caldă. Puteți spune dacă becul se poate schimba?" },
 ];
 
 function uuid(kind, n) {
@@ -201,15 +201,23 @@ function buildSeed() {
     }
   }
 
-  const reviews = REVIEWS.map((review, index) => ({
-    id: uuid("review", index + 1),
-    product_id: products[index % products.length].id,
-    customer_id: customers[index % customers.length].id,
-    language: review.language,
-    rating: review.rating,
-    body: review.body,
-    category: null,
-  }));
+  const productsByName = new Map(products.map((product) => [product.name, product]));
+  const reviews = REVIEWS.map((review, index) => {
+    const product = productsByName.get(review.product);
+    if (!product) throw new Error(`Unknown review product: ${review.product}`);
+    if (!review.body.includes(review.product)) {
+      throw new Error(`Review body must mention ${review.product}`);
+    }
+    return {
+      id: uuid("review", index + 1),
+      product_id: product.id,
+      customer_id: customers[index % customers.length].id,
+      language: review.language,
+      rating: review.rating,
+      body: review.body,
+      category: null,
+    };
+  });
 
   const emails = new Set(customers.map((customer) => customer.email));
   const countries = new Set(customers.map((customer) => customer.country_code));

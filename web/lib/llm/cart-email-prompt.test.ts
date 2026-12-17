@@ -42,3 +42,15 @@ test("prompt forbids inventing discounts, coupons, deadlines, or extra prices", 
   expect(prompt.user).not.toContain("SAVE10");
   expect(prompt.user).not.toContain("24 hours");
 });
+
+test("prompt requires two to three short paragraphs and Tim Korpe sign-off", () => {
+  const prompt = buildCartEmailPrompt({
+    customerName: "Ivana Horvat",
+    language: "hr",
+    items: [{ productName: "Wool Slippers", quantity: 1, unitPrice: "€29.90" }],
+    cartTotal: "€29.90",
+  });
+
+  expect(prompt.system).toContain("2 to 3 short paragraphs");
+  expect(prompt.system).toContain("Tim Korpe");
+});

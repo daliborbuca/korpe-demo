@@ -9,6 +9,7 @@ import { cartEmailPurpose } from "@/lib/llm/purpose";
 import { recordLlmCall } from "@/lib/llm/record-call";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid } from "@/lib/uuid";
 import { getCartDetail, isCartId } from "./data";
 import { applyDraftDecision, type DraftDecision } from "./draft-status";
 
@@ -18,9 +19,6 @@ export type DraftActionState = {
   saved?: boolean;
   decided?: "approved" | "rejected";
 };
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function cartPath(cartId: string): string {
   return `/carts/${cartId}`;
@@ -131,7 +129,7 @@ export async function saveDraft(
   const subject = String(formData.get("subject") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
 
-  if (!UUID_RE.test(draftId)) {
+  if (!isUuid(draftId)) {
     return { ok: false, error: "This draft was not found." };
   }
   if (!subject || !body) {
@@ -176,7 +174,7 @@ export async function decideDraft(
 ): Promise<DraftActionState> {
   const draftId = String(formData.get("draftId") ?? "");
   const decision = String(formData.get("decision") ?? "");
-  if (!UUID_RE.test(draftId)) {
+  if (!isUuid(draftId)) {
     return { ok: false, error: "This draft was not found." };
   }
   if (decision !== "approve" && decision !== "reject") {

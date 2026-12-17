@@ -75,6 +75,8 @@ export function buildCartEmailPrompt(input: CartEmailPromptInput): CartEmailProm
     "You MAY mention prices that appear in the cart data.",
     "Do not claim limited stock, shipping dates, or that an email was already sent.",
     "Keep the email short (about 80 to 140 words).",
+    "Write the body as 2 to 3 short paragraphs.",
+    'Sign off as "Tim Korpe".',
     `Set language to exactly "${input.language}".`,
   ].join(" ");
 

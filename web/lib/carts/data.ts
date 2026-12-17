@@ -1,6 +1,7 @@
 import { convertToEur, sumLineItems } from "@/lib/cart-value";
 import { parseNumber } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid } from "@/lib/uuid";
 import type { CartListQuery, CartStatus, CountryCode, SortKey, SortOrder } from "./query";
 
 export type CartListItem = {
@@ -190,11 +191,8 @@ export async function getCartList(query: CartListQuery): Promise<{
   return { carts, error: false };
 }
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export function isCartId(value: string): boolean {
-  return UUID_RE.test(value);
+  return isUuid(value);
 }
 
 export async function getCartDetail(id: string): Promise<CartDetail | null> {

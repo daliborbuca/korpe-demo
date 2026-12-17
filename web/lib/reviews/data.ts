@@ -1,10 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from "@/lib/uuid";
 
 export function isReviewId(value: string): boolean {
-  return UUID_RE.test(value);
+  return isUuid(value);
 }
 
 export type ReviewListItem = {
