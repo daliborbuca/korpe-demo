@@ -9,9 +9,13 @@ import { cartEmailPurpose } from "@/lib/llm/purpose";
 import { recordLlmCall } from "@/lib/llm/record-call";
 import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
-import { isUuid } from "@/lib/uuid";
+import { updateHit } from "@/lib/update-hit";
 import { getCartDetail, isCartId } from "./data";
-import { applyDraftDecision, type DraftDecision } from "./draft-status";
+import {
+  applyDraftDecision,
+  parseDecideDraftInput,
+  parseSaveDraftInput,
+} from "./draft-status";
 
 export type DraftActionState = {
   ok: boolean;
@@ -125,15 +129,9 @@ export async function saveDraft(
   _prev: DraftActionState,
   formData: FormData,
 ): Promise<DraftActionState> {
-  const draftId = String(formData.get("draftId") ?? "");
-  const subject = String(formData.get("subject") ?? "").trim();
-  const body = String(formData.get("body") ?? "").trim();
-
-  if (!isUuid(draftId)) {
-    return { ok: false, error: "This draft was not found." };
-  }
-  if (!subject || !body) {
-    return { ok: false, error: "Subject and body cannot be empty." };
+  const parsed = parseSaveDraftInput(formData);
+  if (!parsed.ok) {
+    return { ok: false, error: parsed.error };
   }
 
   const auth = await requireUser();
@@ -144,7 +142,7 @@ export async function saveDraft(
   const { data: draft, error: loadError } = await auth.supabase
     .from("email_drafts")
     .select("id, cart_id, status")
-    .eq("id", draftId)
+    .eq("id", parsed.data.draftId)
     .maybeSingle();
 
   if (loadError || !draft) {
@@ -154,13 +152,14 @@ export async function saveDraft(
     return { ok: false, error: "Only a draft can be edited." };
   }
 
-  const { error } = await auth.supabase
+  const { data, error } = await auth.supabase
     .from("email_drafts")
-    .update({ subject, body })
-    .eq("id", draftId)
-    .eq("status", "draft");
+    .update({ subject: parsed.data.subject, body: parsed.data.body })
+    .eq("id", parsed.data.draftId)
+    .eq("status", "draft")
+    .select("id");
 
-  if (error) {
+  if (error || !updateHit(data)) {
     return { ok: false, error: "Could not save the email draft." };
   }
 
@@ -172,13 +171,9 @@ export async function decideDraft(
   _prev: DraftActionState,
   formData: FormData,
 ): Promise<DraftActionState> {
-  const draftId = String(formData.get("draftId") ?? "");
-  const decision = String(formData.get("decision") ?? "");
-  if (!isUuid(draftId)) {
-    return { ok: false, error: "This draft was not found." };
-  }
-  if (decision !== "approve" && decision !== "reject") {
-    return { ok: false, error: "Unknown decision." };
+  const parsed = parseDecideDraftInput(formData);
+  if (!parsed.ok) {
+    return { ok: false, error: parsed.error };
   }
 
   const auth = await requireUser();
@@ -189,7 +184,7 @@ export async function decideDraft(
   const { data: draft, error: loadError } = await auth.supabase
     .from("email_drafts")
     .select("id, cart_id, status")
-    .eq("id", draftId)
+    .eq("id", parsed.data.draftId)
     .maybeSingle();
 
   if (loadError || !draft) {
@@ -209,10 +204,21 @@ export async function decideDraft(
 
   const next = applyDraftDecision(
     { draftStatus: draft.status, cartStatus },
-    decision as DraftDecision,
+    parsed.data.decision,
   );
   if (!next.ok) {
     return { ok: false, error: next.error };
+  }
+
+  const { data: saved, error: saveError } = await auth.supabase
+    .from("email_drafts")
+    .update({ subject: parsed.data.subject, body: parsed.data.body })
+    .eq("id", parsed.data.draftId)
+    .eq("status", "draft")
+    .select("id");
+
+  if (saveError || !updateHit(saved)) {
+    return { ok: false, error: "Could not save the email draft." };
   }
 
   const draftUpdate = next.setApprovedMeta
@@ -223,23 +229,25 @@ export async function decideDraft(
       }
     : { status: next.draftStatus };
 
-  const { error: draftError } = await auth.supabase
+  const { data, error: draftError } = await auth.supabase
     .from("email_drafts")
     .update(draftUpdate)
-    .eq("id", draftId)
-    .eq("status", "draft");
+    .eq("id", parsed.data.draftId)
+    .eq("status", "draft")
+    .select("id");
 
-  if (draftError) {
+  if (draftError || !updateHit(data)) {
     return { ok: false, error: "Could not update the draft." };
   }
 
   if (next.cartStatus === "contacted" && cartStatus !== "contacted") {
-    const { error: cartError } = await auth.supabase
+    const { data: cartUpdated, error: cartError } = await auth.supabase
       .from("carts")
       .update({ status: "contacted" })
-      .eq("id", draft.cart_id);
+      .eq("id", draft.cart_id)
+      .select("id");
 
-    if (cartError) {
+    if (cartError || !updateHit(cartUpdated)) {
       return { ok: false, error: "The draft was updated but the cart status was not." };
     }
   }

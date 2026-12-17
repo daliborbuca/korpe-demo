@@ -7,6 +7,8 @@ import {
   saveDraft,
   type DraftActionState,
 } from "@/lib/carts/actions";
+import { draftStatusLabel } from "@/lib/carts/draft-status";
+import { formatAbandonedAt } from "@/lib/carts/format";
 
 export type EditableDraft = {
   id: string;
@@ -14,9 +16,15 @@ export type EditableDraft = {
   body: string;
   language: string;
   status: string;
+  approvedAt: string | null;
 };
 
 const idle: DraftActionState = { ok: false, error: null };
+
+const fieldClass =
+  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50";
+const readOnlyClass =
+  "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-50";
 
 function StatusMessage({ state }: { state: DraftActionState }) {
   if (state.error) {
@@ -44,6 +52,14 @@ function StatusMessage({ state }: { state: DraftActionState }) {
     );
   }
   return null;
+}
+
+function draftMeta(draft: EditableDraft): string {
+  const parts = [draftStatusLabel(draft.status)];
+  if (draft.status === "approved" && draft.approvedAt) {
+    parts.push(formatAbandonedAt(draft.approvedAt));
+  }
+  return parts.join(" · ");
 }
 
 export function DraftPanel({
@@ -83,11 +99,19 @@ export function DraftPanel({
         The model writes a short personal email in the customer language. Nothing
         is sent to the customer.
       </p>
+      {latestDraft ? (
+        <p className="mb-3 text-sm text-zinc-700 dark:text-zinc-300">
+          {draftMeta(latestDraft)}
+        </p>
+      ) : null}
       <StatusMessage state={generateState} />
       <StatusMessage state={decideState} />
       {editable ? (
-        <div className="mt-3 flex flex-col gap-3">
-        <form key={editable.id} action={saveAction} className="flex flex-col gap-3">
+        <form
+          key={editable.id}
+          action={saveAction}
+          className="mt-3 flex flex-col gap-3"
+        >
           <input type="hidden" name="draftId" value={editable.id} />
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-xs text-zinc-500">Subject</span>
@@ -95,7 +119,7 @@ export function DraftPanel({
               name="subject"
               defaultValue={editable.subject}
               required
-              className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+              className={fieldClass}
             />
           </label>
           <label className="flex flex-col gap-1 text-sm">
@@ -107,10 +131,10 @@ export function DraftPanel({
               defaultValue={editable.body}
               required
               rows={10}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-2 font-sans text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+              className={`${fieldClass} font-sans`}
             />
           </label>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
               disabled={busy}
@@ -118,36 +142,54 @@ export function DraftPanel({
             >
               {saving ? "Saving…" : "Save draft"}
             </button>
+            <button
+              type="submit"
+              formAction={decideAction}
+              name="decision"
+              value="approve"
+              disabled={busy}
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {deciding ? "Updating…" : "Approve"}
+            </button>
+            <button
+              type="submit"
+              formAction={decideAction}
+              name="decision"
+              value="reject"
+              disabled={busy}
+              className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            >
+              Reject
+            </button>
             <StatusMessage state={saveState} />
           </div>
         </form>
-        <form action={decideAction} className="flex flex-wrap items-center gap-3">
-          <input type="hidden" name="draftId" value={editable.id} />
-          <button
-            type="submit"
-            name="decision"
-            value="approve"
-            disabled={busy}
-            className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {deciding ? "Updating…" : "Approve"}
-          </button>
-          <button
-            type="submit"
-            name="decision"
-            value="reject"
-            disabled={busy}
-            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
-          >
-            Reject
-          </button>
-        </form>
+      ) : latestDraft ? (
+        <div className="mt-3 flex flex-col gap-3">
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-xs text-zinc-500">Subject</span>
+            <input
+              readOnly
+              value={latestDraft.subject}
+              className={readOnlyClass}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-xs text-zinc-500">
+              Body ({latestDraft.language})
+            </span>
+            <textarea
+              readOnly
+              value={latestDraft.body}
+              rows={10}
+              className={`${readOnlyClass} font-sans`}
+            />
+          </label>
         </div>
       ) : (
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          {latestDraft
-            ? "The latest email is no longer a draft. Generate a new one to edit."
-            : "No draft yet. Generate one to review it here."}
+          No draft yet. Generate one to review it here.
         </p>
       )}
     </section>

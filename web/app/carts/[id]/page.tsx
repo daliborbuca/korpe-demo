@@ -150,6 +150,7 @@ function CartDetailView({ cart }: { cart: CartDetail }) {
                 body: cart.drafts[0].body,
                 language: cart.drafts[0].language,
                 status: cart.drafts[0].status,
+                approvedAt: cart.drafts[0].approvedAt,
               }
             : null
         }

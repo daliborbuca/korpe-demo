@@ -8,9 +8,11 @@ import { reviewReplyPurpose } from "@/lib/llm/purpose";
 import { recordLlmCall } from "@/lib/llm/record-call";
 import { buildReviewReplyPrompt } from "@/lib/llm/review-reply-prompt";
 import { createClient } from "@/lib/supabase/server";
+import { updateHit } from "@/lib/update-hit";
 import { getReviewDetail } from "./data";
 import {
   applyReviewReplyDecision,
+  canGenerateReviewReply,
   parseDecideReviewReplyInput,
   parseReviewIdInput,
   parseSaveReviewReplyInput,
@@ -58,6 +60,9 @@ export async function generateReviewReply(
   if (!review) {
     return idleError("This review was not found.");
   }
+  if (!canGenerateReviewReply(review.replyStatus)) {
+    return idleError("An approved reply cannot be replaced.");
+  }
 
   try {
     getTokenRates(getAnthropicModel(), 0);
@@ -95,7 +100,7 @@ export async function generateReviewReply(
     return idleError(result.error);
   }
 
-  const { error } = await auth.supabase
+  const { data, error } = await auth.supabase
     .from("reviews")
     .update({
       category: result.draft.category,
@@ -104,10 +109,15 @@ export async function generateReviewReply(
       reply_approved_at: null,
       reply_approved_by: null,
     })
-    .eq("id", reviewId);
+    .eq("id", reviewId)
+    .or("reply_status.is.null,reply_status.eq.draft,reply_status.eq.rejected")
+    .select("id");
 
   if (error) {
     return idleError("Could not save the reply draft.");
+  }
+  if (!updateHit(data)) {
+    return idleError("An approved reply cannot be replaced.");
   }
 
   for (const path of reviewPaths(reviewId)) revalidatePath(path);
@@ -140,13 +150,14 @@ export async function saveReviewReply(
     return idleError("Only a draft can be edited.");
   }
 
-  const { error } = await auth.supabase
+  const { data, error } = await auth.supabase
     .from("reviews")
     .update({ reply_body: parsed.data.body })
     .eq("id", parsed.data.reviewId)
-    .eq("reply_status", "draft");
+    .eq("reply_status", "draft")
+    .select("id");
 
-  if (error) {
+  if (error || !updateHit(data)) {
     return idleError("Could not save the reply draft.");
   }
 
@@ -178,6 +189,17 @@ export async function decideReviewReply(
     return idleError(next.error);
   }
 
+  const { data: saved, error: saveError } = await auth.supabase
+    .from("reviews")
+    .update({ reply_body: parsed.data.body })
+    .eq("id", parsed.data.reviewId)
+    .eq("reply_status", "draft")
+    .select("id");
+
+  if (saveError || !updateHit(saved)) {
+    return idleError("Could not save the reply draft.");
+  }
+
   const update = next.setApprovedMeta
     ? {
         reply_status: next.replyStatus,
@@ -190,13 +212,14 @@ export async function decideReviewReply(
         reply_approved_by: null,
       };
 
-  const { error } = await auth.supabase
+  const { data, error } = await auth.supabase
     .from("reviews")
     .update(update)
     .eq("id", parsed.data.reviewId)
-    .eq("reply_status", "draft");
+    .eq("reply_status", "draft")
+    .select("id");
 
-  if (error) {
+  if (error || !updateHit(data)) {
     return idleError("Could not update the reply.");
   }
 

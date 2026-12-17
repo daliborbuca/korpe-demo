@@ -10,8 +10,7 @@ export const saveReviewReplyInputSchema = z.object({
   body: z.string().trim().min(1).max(8000),
 });
 
-export const decideReviewReplyInputSchema = z.object({
-  reviewId: z.string().refine(isUuid),
+export const decideReviewReplyInputSchema = saveReviewReplyInputSchema.extend({
   decision: z.enum(["approve", "reject"]),
 });
 
@@ -56,6 +55,7 @@ export function parseDecideReviewReplyInput(
 ): ParsedInput<DecideReviewReplyInput> {
   const parsed = decideReviewReplyInputSchema.safeParse({
     reviewId: String(formData.get("reviewId") ?? ""),
+    body: String(formData.get("body") ?? ""),
     decision: String(formData.get("decision") ?? ""),
   });
   if (!parsed.success) {
@@ -63,9 +63,16 @@ export function parseDecideReviewReplyInput(
     if (path === "decision") {
       return { ok: false, error: "Unknown decision." };
     }
+    if (path === "body") {
+      return { ok: false, error: "Reply cannot be empty." };
+    }
     return { ok: false, error: "This review was not found." };
   }
   return { ok: true, data: parsed.data };
+}
+
+export function canGenerateReviewReply(status: string | null): boolean {
+  return status !== "approved";
 }
 
 export type ReplyTransition =

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   applyReviewReplyDecision,
+  canGenerateReviewReply,
   parseDecideReviewReplyInput,
   parseReviewIdInput,
   parseSaveReviewReplyInput,
@@ -36,17 +37,25 @@ test("save input requires a uuid and a non-empty body", () => {
   );
 });
 
-test("decide input accepts approve or reject", () => {
+test("decide input requires the current reply body", () => {
   expect(
-    parseDecideReviewReplyInput(form({ reviewId, decision: "approve" })),
-  ).toEqual({ ok: true, data: { reviewId, decision: "approve" } });
+    parseDecideReviewReplyInput(
+      form({ reviewId, decision: "approve", body: "  Hvala.  " }),
+    ),
+  ).toEqual({
+    ok: true,
+    data: { reviewId, decision: "approve", body: "Hvala." },
+  });
   expect(
-    parseDecideReviewReplyInput(form({ reviewId, decision: "skip" })).error,
+    parseDecideReviewReplyInput(
+      form({ reviewId, decision: "approve", body: "   " }),
+    ).error,
+  ).toBe("Reply cannot be empty.");
+  expect(
+    parseDecideReviewReplyInput(
+      form({ reviewId, decision: "skip", body: "Hvala." }),
+    ).error,
   ).toBe("Unknown decision.");
-  expect(
-    parseDecideReviewReplyInput(form({ reviewId: "bad", decision: "reject" }))
-      .ok,
-  ).toBe(false);
 });
 
 test("approving a draft sets approved metadata", () => {
@@ -69,6 +78,13 @@ test("already decided replies cannot change", () => {
   expect(applyReviewReplyDecision("approved", "approve").ok).toBe(false);
   expect(applyReviewReplyDecision("rejected", "reject").ok).toBe(false);
   expect(applyReviewReplyDecision(null, "approve").ok).toBe(false);
+});
+
+test("blocks generating over an approved reply", () => {
+  expect(canGenerateReviewReply("approved")).toBe(false);
+  expect(canGenerateReviewReply("draft")).toBe(true);
+  expect(canGenerateReviewReply("rejected")).toBe(true);
+  expect(canGenerateReviewReply(null)).toBe(true);
 });
 
 test("labels reply statuses for the list", () => {

@@ -65,6 +65,7 @@ async function ReviewDetail({
         category={review.category}
         replyBody={review.replyBody}
         replyStatus={review.replyStatus}
+        replyApprovedAt={review.replyApprovedAt}
       />
     </div>
   );

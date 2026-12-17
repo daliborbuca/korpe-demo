@@ -1,5 +1,56 @@
 import { expect, test } from "vitest";
-import { applyDraftDecision } from "./draft-status";
+import {
+  applyDraftDecision,
+  draftStatusLabel,
+  parseDecideDraftInput,
+  parseSaveDraftInput,
+} from "./draft-status";
+
+const draftId = "a4000001-4000-8000-8000-000000000001";
+
+function form(entries: Record<string, string>): FormData {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(entries)) {
+    data.set(key, value);
+  }
+  return data;
+}
+
+test("save input trims subject and body", () => {
+  expect(
+    parseSaveDraftInput(
+      form({ draftId, subject: "  Hello  ", body: "  Body  " }),
+    ),
+  ).toEqual({
+    ok: true,
+    data: { draftId, subject: "Hello", body: "Body" },
+  });
+  expect(
+    parseSaveDraftInput(form({ draftId, subject: "Hi", body: "   " })).error,
+  ).toBe("Subject and body cannot be empty.");
+});
+
+test("decide input includes the current subject and body", () => {
+  expect(
+    parseDecideDraftInput(
+      form({
+        draftId,
+        subject: "Hello",
+        body: "Body",
+        decision: "approve",
+      }),
+    ),
+  ).toEqual({
+    ok: true,
+    data: { draftId, subject: "Hello", body: "Body", decision: "approve" },
+  });
+  expect(
+    parseDecideDraftInput(
+      form({ draftId, subject: "Hello", body: "Body", decision: "skip" }),
+    ).error,
+  ).toBe("Unknown decision.");
+});
+
 
 test("approving a draft marks it approved and the cart contacted", () => {
   expect(
@@ -27,6 +78,13 @@ test("rejecting after another draft already contacted the cart keeps contacted",
   expect(
     applyDraftDecision({ draftStatus: "draft", cartStatus: "contacted" }, "reject"),
   ).toMatchObject({ cartStatus: "contacted", draftStatus: "rejected" });
+});
+
+test("labels draft statuses", () => {
+  expect(draftStatusLabel("approved")).toBe("Approved");
+  expect(draftStatusLabel("rejected")).toBe("Rejected");
+  expect(draftStatusLabel("draft")).toBe("Draft");
+  expect(draftStatusLabel(null)).toBe("—");
 });
 
 test("already decided drafts cannot change", () => {

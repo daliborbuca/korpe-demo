@@ -30,6 +30,7 @@ export type EmailDraftSummary = {
   status: string;
   language: string;
   createdAt: string;
+  approvedAt: string | null;
 };
 
 export type CartDetail = {
@@ -82,6 +83,7 @@ type CartDetailRow = CartListRow & {
     status: string;
     language: string;
     created_at: string;
+    approved_at: string | null;
   }[] | null;
 };
 
@@ -227,7 +229,8 @@ export async function getCartDetail(id: string): Promise<CartDetail | null> {
           body,
           status,
           language,
-          created_at
+          created_at,
+          approved_at
         )
       `,
       )
@@ -267,6 +270,7 @@ export async function getCartDetail(id: string): Promise<CartDetail | null> {
       status: draft.status,
       language: draft.language,
       createdAt: draft.created_at,
+      approvedAt: draft.approved_at,
     }));
 
   return {
