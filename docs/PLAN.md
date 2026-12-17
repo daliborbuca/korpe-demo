@@ -61,8 +61,8 @@ Napomena: Korak 8 je urađen pre Koraka 3, da lista korpi od starta ide iza prij
 
 ## Korak 9: Objava
 
-- [ ] README na engleskom: problem, šta alat radi, kako se pokreće, bezbednost, šta bi bio sledeći korak
-- [ ] Dve slike ekrana u README
+- [x] README na engleskom: problem, šta alat radi, kako se pokreće, bezbednost, šta bi bio sledeći korak
+- [x] Dve slike ekrana u README
 - [ ] Deploy na Vercel, root directory `web`, env promenljive podešene na Vercelu
 - [ ] Provera sa telefona
 
