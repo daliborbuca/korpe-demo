@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import {
-  decideDraft,
+  approveDraft,
   generateDraft,
+  rejectDraft,
   saveDraft,
   type DraftActionState,
 } from "@/lib/carts/actions";
@@ -74,9 +75,16 @@ export function DraftPanel({
     idle,
   );
   const [saveState, saveAction, saving] = useActionState(saveDraft, idle);
-  const [decideState, decideAction, deciding] = useActionState(decideDraft, idle);
+  const [approveState, approveAction, approving] = useActionState(
+    approveDraft,
+    idle,
+  );
+  const [rejectState, rejectAction, rejecting] = useActionState(
+    rejectDraft,
+    idle,
+  );
   const editable = latestDraft?.status === "draft" ? latestDraft : null;
-  const busy = generating || saving || deciding;
+  const busy = generating || saving || approving || rejecting;
 
   return (
     <section className="rounded-md border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
@@ -105,7 +113,8 @@ export function DraftPanel({
         </p>
       ) : null}
       <StatusMessage state={generateState} />
-      <StatusMessage state={decideState} />
+      <StatusMessage state={approveState} />
+      <StatusMessage state={rejectState} />
       {editable ? (
         <form
           key={editable.id}
@@ -144,19 +153,15 @@ export function DraftPanel({
             </button>
             <button
               type="submit"
-              formAction={decideAction}
-              name="decision"
-              value="approve"
+              formAction={approveAction}
               disabled={busy}
               className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {deciding ? "Updating…" : "Approve"}
+              {approving ? "Updating…" : "Approve"}
             </button>
             <button
               type="submit"
-              formAction={decideAction}
-              name="decision"
-              value="reject"
+              formAction={rejectAction}
               disabled={busy}
               className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
             >

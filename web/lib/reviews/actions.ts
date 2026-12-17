@@ -227,3 +227,19 @@ export async function decideReviewReply(
   revalidatePath("/dashboard");
   return { ok: true, error: null, decided: next.replyStatus };
 }
+
+export async function approveReviewReply(
+  prev: ReviewActionState,
+  formData: FormData,
+): Promise<ReviewActionState> {
+  formData.set("decision", "approve");
+  return decideReviewReply(prev, formData);
+}
+
+export async function rejectReviewReply(
+  prev: ReviewActionState,
+  formData: FormData,
+): Promise<ReviewActionState> {
+  formData.set("decision", "reject");
+  return decideReviewReply(prev, formData);
+}

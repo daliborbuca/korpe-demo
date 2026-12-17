@@ -3,8 +3,9 @@
 import { useActionState } from "react";
 import { formatAbandonedAt } from "@/lib/carts/format";
 import {
-  decideReviewReply,
+  approveReviewReply,
   generateReviewReply,
+  rejectReviewReply,
   saveReviewReply,
   type ReviewActionState,
 } from "@/lib/reviews/actions";
@@ -81,12 +82,16 @@ export function ReplyPanel({
     idle,
   );
   const [saveState, saveAction, saving] = useActionState(saveReviewReply, idle);
-  const [decideState, decideAction, deciding] = useActionState(
-    decideReviewReply,
+  const [approveState, approveAction, approving] = useActionState(
+    approveReviewReply,
+    idle,
+  );
+  const [rejectState, rejectAction, rejecting] = useActionState(
+    rejectReviewReply,
     idle,
   );
   const editable = replyStatus === "draft";
-  const busy = generating || saving || deciding;
+  const busy = generating || saving || approving || rejecting;
   const showGenerate = canGenerateReviewReply(replyStatus);
 
   return (
@@ -116,7 +121,8 @@ export function ReplyPanel({
         {statusLine(category, replyStatus, replyApprovedAt)}
       </p>
       <StatusMessage state={generateState} />
-      <StatusMessage state={decideState} />
+      <StatusMessage state={approveState} />
+      <StatusMessage state={rejectState} />
       {editable ? (
         <form
           key={replyBody ?? "empty"}
@@ -144,19 +150,15 @@ export function ReplyPanel({
             </button>
             <button
               type="submit"
-              formAction={decideAction}
-              name="decision"
-              value="approve"
+              formAction={approveAction}
               disabled={busy}
               className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {deciding ? "Updating…" : "Approve"}
+              {approving ? "Updating…" : "Approve"}
             </button>
             <button
               type="submit"
-              formAction={decideAction}
-              name="decision"
-              value="reject"
+              formAction={rejectAction}
               disabled={busy}
               className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-800 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
             >

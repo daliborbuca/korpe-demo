@@ -256,3 +256,19 @@ export async function decideDraft(
   revalidatePath("/carts");
   return { ok: true, error: null, decided: next.draftStatus };
 }
+
+export async function approveDraft(
+  prev: DraftActionState,
+  formData: FormData,
+): Promise<DraftActionState> {
+  formData.set("decision", "approve");
+  return decideDraft(prev, formData);
+}
+
+export async function rejectDraft(
+  prev: DraftActionState,
+  formData: FormData,
+): Promise<DraftActionState> {
+  formData.set("decision", "reject");
+  return decideDraft(prev, formData);
+}
