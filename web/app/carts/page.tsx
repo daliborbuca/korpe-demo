@@ -20,7 +20,7 @@ export const metadata = {
 
 export default function CartsPage({ searchParams }: PageProps<"/carts">) {
   return (
-    <main className="px-6 py-6">
+    <main className="px-4 py-6 sm:px-6">
       <div className="mb-5">
         <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
           Abandoned carts
@@ -59,32 +59,41 @@ async function CartsTable({
           No carts match these filters.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-          <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-              <tr>
-                <th className="px-4 py-2.5">Customer</th>
-                <th className="px-4 py-2.5">Country</th>
-                <th className="px-4 py-2.5">Value</th>
-                <th className="px-4 py-2.5">
-                  <SortLink column="eur" query={query}>
-                    Value (EUR)
-                  </SortLink>
-                </th>
-                <th className="px-4 py-2.5">
-                  <SortLink column="date" query={query}>
-                    Abandoned
-                  </SortLink>
-                </th>
-                <th className="px-4 py-2.5">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {carts.map((cart) => (
-                <CartRow key={cart.id} cart={cart} />
-              ))}
-            </tbody>
-          </table>
+        <div>
+          <ul className="flex flex-col gap-3 sm:hidden">
+            {carts.map((cart) => (
+              <li key={cart.id}>
+                <CartCard cart={cart} />
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 sm:block">
+            <table className="min-w-full text-left text-sm">
+              <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                <tr>
+                  <th className="px-4 py-2.5">Customer</th>
+                  <th className="px-4 py-2.5">Country</th>
+                  <th className="px-4 py-2.5">Value</th>
+                  <th className="px-4 py-2.5">
+                    <SortLink column="eur" query={query}>
+                      Value (EUR)
+                    </SortLink>
+                  </th>
+                  <th className="px-4 py-2.5">
+                    <SortLink column="date" query={query}>
+                      Abandoned
+                    </SortLink>
+                  </th>
+                  <th className="px-4 py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {carts.map((cart) => (
+                  <CartRow key={cart.id} cart={cart} />
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
@@ -170,6 +179,39 @@ function SortLink({
     >
       {children}
       {active ? (query.order === "asc" ? "↑" : "↓") : null}
+    </Link>
+  );
+}
+
+function CartCard({ cart }: { cart: CartListItem }) {
+  return (
+    <Link
+      href={`/carts/${cart.id}`}
+      className="block rounded-md border border-zinc-200 bg-white p-4 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800/60"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className="min-w-0 font-medium break-words text-zinc-900 dark:text-zinc-50">
+          {cart.customerName}
+        </p>
+        <p className="shrink-0 text-sm text-zinc-600 dark:text-zinc-400">
+          {cart.countryCode}
+        </p>
+      </div>
+      <p className="mt-2 text-sm tabular-nums text-zinc-700 dark:text-zinc-300">
+        {formatMoney(cart.value, cart.currency)}
+        {cart.currency === "EUR" ? null : (
+          <>
+            <span className="text-zinc-400 dark:text-zinc-500"> · </span>
+            {formatMoney(cart.valueEur, "EUR")}
+          </>
+        )}
+      </p>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <p className="min-w-0 text-sm text-zinc-600 dark:text-zinc-400">
+          {formatAbandonedAt(cart.abandonedAt)}
+        </p>
+        <StatusBadge status={cart.status} />
+      </div>
     </Link>
   );
 }
