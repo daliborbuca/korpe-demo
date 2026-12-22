@@ -26,8 +26,8 @@ test("save input trims subject and body", () => {
     data: { draftId, subject: "Hello", body: "Body" },
   });
   expect(
-    parseSaveDraftInput(form({ draftId, subject: "Hi", body: "   " })).error,
-  ).toBe("Subject and body cannot be empty.");
+    parseSaveDraftInput(form({ draftId, subject: "Hi", body: "   " })),
+  ).toEqual({ ok: false, error: "Subject and body cannot be empty." });
 });
 
 test("decide input includes the current subject and body", () => {
@@ -47,8 +47,8 @@ test("decide input includes the current subject and body", () => {
   expect(
     parseDecideDraftInput(
       form({ draftId, subject: "Hello", body: "Body", decision: "skip" }),
-    ).error,
-  ).toBe("Unknown decision.");
+    ),
+  ).toEqual({ ok: false, error: "Unknown decision." });
 });
 
 

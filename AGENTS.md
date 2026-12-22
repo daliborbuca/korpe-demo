@@ -41,3 +41,4 @@ Interni alat za tim podrške i marketinga:
 - Za logiku koja nije UI (pravljenje prompta, računanje troška, parsiranje odgovora) napiši Vitest testove.
 - Ako nešto ne znaš ili nisi siguran kako radi neka biblioteka, reci, nemoj da nagađaš. Proveri u zvaničnoj dokumentaciji.
 - Kad završiš korak iz `docs/PLAN.md`, označi ga sa [x].
+- Pre izveštaja pokreni npx tsc --noEmit i testove, i proveri da je Vercel deploy prošao. Posao nije gotov dok deploy ne prođe.

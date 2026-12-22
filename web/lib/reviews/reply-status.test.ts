@@ -20,9 +20,10 @@ function form(entries: Record<string, string>): FormData {
 
 test("review id input rejects a non-uuid", () => {
   expect(parseReviewIdInput(form({ reviewId })).ok).toBe(true);
-  expect(parseReviewIdInput(form({ reviewId: "nope" })).error).toBe(
-    "This review was not found.",
-  );
+  expect(parseReviewIdInput(form({ reviewId: "nope" }))).toEqual({
+    ok: false,
+    error: "This review was not found.",
+  });
 });
 
 test("save input requires a uuid and a non-empty body", () => {
@@ -32,9 +33,10 @@ test("save input requires a uuid and a non-empty body", () => {
   expect(parseSaveReviewReplyInput(form({ reviewId: "nope", body: "Hi" })).ok).toBe(
     false,
   );
-  expect(parseSaveReviewReplyInput(form({ reviewId, body: "   " })).error).toBe(
-    "Reply cannot be empty.",
-  );
+  expect(parseSaveReviewReplyInput(form({ reviewId, body: "   " }))).toEqual({
+    ok: false,
+    error: "Reply cannot be empty.",
+  });
 });
 
 test("decide input requires the current reply body", () => {
@@ -49,13 +51,13 @@ test("decide input requires the current reply body", () => {
   expect(
     parseDecideReviewReplyInput(
       form({ reviewId, decision: "approve", body: "   " }),
-    ).error,
-  ).toBe("Reply cannot be empty.");
+    ),
+  ).toEqual({ ok: false, error: "Reply cannot be empty." });
   expect(
     parseDecideReviewReplyInput(
       form({ reviewId, decision: "skip", body: "Hvala." }),
-    ).error,
-  ).toBe("Unknown decision.");
+    ),
+  ).toEqual({ ok: false, error: "Unknown decision." });
 });
 
 test("approving a draft sets approved metadata", () => {
