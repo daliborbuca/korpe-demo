@@ -4,9 +4,7 @@
 
 Ja sam Dalibor, inženjer elektrotehnike i računarstva. Od 2012. vodim DT Creative Solutions, studio za sajtove, WooCommerce i Shopify prodavnice i automatizacije. Radio sam automatizacije procesa (Excel VBA, n8n). Gradim uz Cursor i Claude Code. Napravio sam Budžetko (Google Play), Plemenito i FluentSpeak. Svi moji projekti su opisani u `docs/o-meni.md`.
 
-Ovaj projekat je demo za razgovor za posao u firmi 2DIGIT d.o.o. Razgovor je 12.1.2027. 2DIGIT je slovenačka e-commerce firma koja prodaje sopstvene proizvode online u 19 zemalja. Pozicija je "vibe coder": interni alati, API integracije i alati sa jezičkim modelima za mejlove, komentare i napuštene korpe. Detalji pripreme su u `docs/2digit-priprema.md`, a plan izrade je u `docs/PLAN.md`.
-
-Rok: demo mora da bude gotov i na Vercelu do 3.1.2027.
+Ovaj projekat je demo alat za internet prodavnice: interni alat za tim podrške i marketinga, sa mejlovima za napuštene korpe, odgovorima na recenzije i pregledom troška. Plan izrade je u `docs/PLAN.md`.
 
 ## Šta aplikacija radi
 

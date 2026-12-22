@@ -2,7 +2,7 @@
 
 Internal tool for support and marketing: draft personal follow-up emails for abandoned carts, and classify shop reviews with a suggested reply. A human always reviews the text. **Nothing is emailed to the customer.**
 
-Built as a job-interview demo for [2DIGIT](https://www.2digit.si) (conversation 12 January 2027). Stack: Next.js (App Router), TypeScript, Tailwind, Supabase, Anthropic Claude. App code lives in `web/`.
+Demo tool for online stores. Stack: Next.js (App Router), TypeScript, Tailwind, Supabase, Anthropic Claude. App code lives in `web/`.
 
 ## The problem
 
@@ -82,10 +82,10 @@ Do **not** set `SUPABASE_SERVICE_ROLE_KEY` on Vercel.
 
 After the first production URL exists, add that origin as Supabase **Site URL** and `https://<host>/auth/callback` as a **Redirect URL**. Magic-link login on production will not work until those are saved.
 
-## Next step for 2DIGIT
+## Next step
 
-Replace the seed carts with a WooCommerce REST import from a real shop (keys only on the server), then hand approved drafts to the team's existing mail tool instead of stopping at “approved”. Same human gate, live orders, 19 storefront languages.
+Replace the seed carts with a WooCommerce REST import from a real shop (keys only on the server), then hand approved drafts to the team's existing mail tool instead of stopping at “approved”. Same human gate, live orders, multiple storefront languages.
 
 ## License
 
-Private interview demo. All customer names and addresses are invented.
+Demo tool for online stores. All customer names and addresses are invented.
