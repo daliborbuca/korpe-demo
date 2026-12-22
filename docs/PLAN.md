@@ -66,7 +66,7 @@ Napomena: Korak 8 je urađen pre Koraka 3, da lista korpi od starta ide iza prij
 - [x] Deploy na Vercel, root directory `web`, env promenljive podešene na Vercelu
 - [ ] Provera sa telefona
 
-## Korak 10: Za razgovor
+## Korak 10: Završna provera
 
 - [ ] Snimak ekrana celog toka, oko 30 sekundi: korpa, nacrt na hrvatskom, odobravanje
 - [ ] Probni prolaz demoa naglas na engleskom za 3 minuta
